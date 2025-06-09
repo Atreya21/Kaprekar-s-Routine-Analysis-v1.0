@@ -1,0 +1,218 @@
+
+import re
+
+# Function for equation 1: 3a + 3 = x
+def solutions_eq1(x):
+    sols = []
+    if (x - 3) % 3 == 0 and (x - 3) >= 0:
+        a = (x - 3) // 3
+        sols.append({'a': a})
+    return sols
+
+# Function for equation 2: 2a + 4 = x
+def solutions_eq2(x):
+    sols = []
+    if (x - 4) % 2 == 0 and (x - 4) >= 0:
+        a = (x - 4) // 2
+        sols.append({'a': a})
+    return sols
+
+# Function for equation 3: 9a + 2b + 9 = x
+def solutions_eq3(x):
+    sols = []
+    if x < 9:
+        return sols
+    max_a = (x - 9) // 9
+    for a in range(max_a + 1):
+        remainder = x - 9 - 9 * a
+        if remainder % 2 == 0 and remainder >= 0:
+            b = remainder // 2
+            sols.append({'a': a, 'b': b})
+    return sols
+
+# Function for equation 4: 9a + 14b + 9 = x
+def solutions_eq4(x):
+    sols = []
+    if x < 9:
+        return sols
+    max_a = (x - 9) // 9
+    for a in range(max_a + 1):
+        rem = x - 9 - 9 * a
+        if rem < 0:
+            continue
+        max_b = rem // 14
+        for b in range(max_b + 1):
+            total = 9 * a + 14 * b + 9
+            if total == x:
+                sols.append({'a': a, 'b': b})
+    return sols
+
+# Function for equation 5: 2a + 9b + 6c + 2d + 8 = x
+def solutions_eq5(x):
+    sols = []
+    if x < 8:
+        return sols
+    max_a = (x - 8) // 2
+    for a in range(max_a + 1):
+        rem1 = x - 8 - 2 * a
+        if rem1 < 0:
+            continue
+        max_b = rem1 // 9
+        for b in range(max_b + 1):
+            rem2 = rem1 - 9 * b
+            if rem2 < 0:
+                continue
+            max_c = rem2 // 6
+            for c in range(max_c + 1):
+                rem3 = rem2 - 6 * c
+                if rem3 < 0:
+                    continue
+                max_d = rem3 // 2
+                for d in range(max_d + 1):
+                    total = 2 * a + 9 * b + 6 * c + 2 * d + 8
+                    if total == x:
+                        sols.append({'a': a, 'b': b, 'c': c, 'd': d})
+    return sols
+
+# Expand notation like '5(3)4(1)9(4)' or with multiplication '7(2*3)' to string '55549999'
+def expand_notation(notation_str):
+    pattern = re.compile(r'(\d)\(([\d\*\s]+)\)')
+    
+    def eval_count(count_str):
+        try:
+            return eval(count_str, {"__builtins__": None}, {})
+        except Exception:
+            return 0
+            
+    pos = 0
+    expanded = ''
+    for match in pattern.finditer(notation_str):
+        expanded += notation_str[pos:match.start()]
+        digit = match.group(1)
+        count_str = match.group(2)
+        count = eval_count(count_str)
+        expanded += digit * int(count)
+        pos = match.end()
+    expanded += notation_str[pos:]
+    return expanded
+
+def generate_kaprekar_fixed_points(sol1, sol2, sol3, sol4, sol5):
+    kaprekar_points = []
+
+    for s in sol1:
+        a = s['a']
+        notation = f"5({a})4(1)9({a+1})4({a})5(1)"
+        kaprekar_points.append({'notation': notation, 'expanded': expand_notation(notation)})
+
+    for s in sol2:
+        a = s['a']
+        notation = f"6(1)3({a})1(1)7(1)6({a})4(1)"
+        kaprekar_points.append({'notation': notation, 'expanded': expand_notation(notation)})
+
+    for s in sol3:
+        a = s['a']
+        b = s['b']
+        notation = (f"8({a+1})6({a+1})4({a+1})3({b})2({a})1(1)9({a+1})7({a+1})6({b})"
+                    f"5({a+1})3({a+1})1({a})2(1)")
+        kaprekar_points.append({'notation': notation, 'expanded': expand_notation(notation)})
+
+    for s in sol4:
+        a = s['a']
+        b = s['b']
+        notation = (f"8({a+1})7(2*{b})6({a+1})5({b})4({a + b + 1})3({b})2({a + b})1(1)"
+                    f"9({a + 2*b + 1})7({a + b + 1})6({b})5({a + b + 1})4({b})3({a+1})"
+                    f"2(2*{b})1({a})2(1)")
+        kaprekar_points.append({'notation': notation, 'expanded': expand_notation(notation)})
+
+    for s in sol5:
+        a = s['a']
+        b = s['b']
+        c = s['c']
+        d = s['d']
+        notation = (f"9({a+1})8({b})7({c+1})6({b})5({c+1})4({b})3({d})2({b})1({c})0(1)"
+                    f"9({b})8({c+1})7({b})6({d})5({b})4({c+1})3({b})2({c+1})1({b})0({a})1(1)")
+        kaprekar_points.append({'notation': notation, 'expanded': expand_notation(notation)})
+
+    return kaprekar_points
+
+def main():
+    try:
+        start = int(input("Enter the start value of x (non-negative integer): ").strip())
+        end = int(input("Enter the end value of x (non-negative integer): ").strip())
+    except ValueError:
+        print("Please enter valid integer values.")
+        return
+
+    if start < 0 or end < 0 or start > end:
+        print("Please enter valid non-negative integers with start <= end.")
+        return
+
+    for x in range(start, end + 1):
+        print(f"\nProcessing x = {x}\n")
+
+        # Equation 1
+        print("Solutions for equation 1) 3a + 3 = x")
+        sol1 = solutions_eq1(x)
+        if not sol1:
+            print("No solutions.")
+        else:
+            for s in sol1:
+                print(f"a = {s['a']}")
+            print("Total solutions:", len(sol1))
+
+        # Equation 2
+        print("\nSolutions for equation 2) 2a + 4 = x")
+        sol2 = solutions_eq2(x)
+        if not sol2:
+            print("No solutions.")
+        else:
+            for s in sol2:
+                print(f"a = {s['a']}")
+            print("Total solutions:", len(sol2))
+
+        # Equation 3
+        print("\nSolutions for equation 3) 9a + 2b + 9 = x")
+        sol3 = solutions_eq3(x)
+        if not sol3:
+            print("No solutions.")
+        else:
+            for s in sol3:
+                print(", ".join(f"{k} = {v}" for k, v in s.items()))
+            print("Total solutions:", len(sol3))
+
+        # Equation 4
+        print("\nSolutions for equation 4) 9a + 14b + 9 = x")
+        sol4 = solutions_eq4(x)
+        if not sol4:
+            print("No solutions.")
+        else:
+            for s in sol4:
+                print(", ".join(f"{k} = {v}" for k, v in s.items()))
+            print("Total solutions:", len(sol4))
+
+        # Equation 5
+        print("\nSolutions for equation 5) 2a + 9b + 6c + 2d + 8 = x")
+        sol5 = solutions_eq5(x)
+        if not sol5:
+            print("No solutions.")
+        else:
+            for s in sol5:
+                print(", ".join(f"{k} = {v}" for k, v in s.items()))
+            print("Total solutions:", len(sol5))
+
+        # Generate and show Kaprekar's fixed points
+        kaprekar_points = generate_kaprekar_fixed_points(sol1, sol2, sol3, sol4, sol5)
+        print(f"\nList of all Kaprekar's fixed points for x = {x}:")
+        if not kaprekar_points:
+            print("No Kaprekar's fixed points.")
+        else:
+            for point in kaprekar_points:
+                print(f"Notation: {point['notation']}")
+                print(f"Expanded: {point['expanded']}\n")
+
+        total_points = len(sol1) + len(sol2) + len(sol3) + len(sol4) + len(sol5)
+        print(f"Total number of Kaprekar's fixed points = {total_points}")
+        print("-" * 60)
+
+if __name__ == "__main__":
+    main()
