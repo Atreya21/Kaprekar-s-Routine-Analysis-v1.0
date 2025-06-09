@@ -1,0 +1,84 @@
+def is_digits_ascending(number):
+    digits = list(str(number))
+    return all(digits[i] <= digits[i+1] for i in range(len(digits)-1))
+
+def arrange_digits_asc(number):
+    digits = list(str(number))
+    sorted_digits = sorted(digits)
+    sorted_number = int("".join(sorted_digits))
+    return sorted_number
+
+def arrange_digits_desc(number):
+    digits = list(str(number))
+    sorted_digits = sorted(digits, reverse=True)
+    sorted_number = int("".join(sorted_digits))
+    return sorted_number
+
+def subtract_asc_from_desc(number):
+    asc_number = arrange_digits_asc(number)
+    desc_number = arrange_digits_desc(number)
+    result = desc_number - asc_number
+    return result
+
+def run_iteration_on_set(number_set):
+    result_set = set(subtract_asc_from_desc(num) for num in number_set)
+    return result_set
+
+def find_reducing_valid_sets(start, end, max_iterations=100):
+    # Filter numbers to only include those with digits in ascending order
+    current_set = [num for num in range(start, end+1) if is_digits_ascending(num)]
+    all_sets = [current_set]
+
+    print("Initial range:", len(current_set), "numbers")
+
+    for i in range(1, max_iterations+1):
+        new_set = run_iteration_on_set(current_set)
+        print(f"\nIteration {i} - Valid set size: {len(new_set)}")
+        print("Valid set:")
+        print(sorted(new_set))
+
+        if len(new_set) >= len(current_set):
+            print(f"\nNo further reduction in valid set size. Stopping at iteration {i-1}")
+            return {
+                'optimal_iterations': i - 1,
+                'final_valid_set': current_set,
+                'all_sets': all_sets
+            }
+
+        all_sets.append(new_set)
+        current_set = list(new_set)
+
+    return {
+        'optimal_iterations': max_iterations,
+        'final_valid_set': current_set,
+        'all_sets': all_sets
+    }
+
+def process_valid_set_members(valid_set):
+    for number in valid_set:
+        asc = arrange_digits_asc(number)
+        desc = arrange_digits_desc(number)
+        result = desc - asc
+        print(f"Number: {number}")
+        print(f"Ascending order: {asc}")
+        print(f"Descending order: {desc}")
+        print(f"Subtraction result (desc - asc): {result}\n")
+
+def remove_zero_from_valid_set(valid_set):
+    return [num for num in valid_set if num != 0]
+
+# Example usage
+start_number = 1000
+end_number = 9999 # Small range for demonstration — increase as needed
+
+result = find_reducing_valid_sets(start_number, end_number)
+optimal_iterations = result['optimal_iterations']
+valid_set = remove_zero_from_valid_set(result['final_valid_set'])
+
+print(f"\nOptimal number of iterations to reach minimal valid set: {optimal_iterations}")
+print("Final reduced valid set:")
+print(sorted(valid_set))
+
+# Optional: Process final valid set
+print("\nProcessing final valid set members...")
+process_valid_set_members(valid_set)
